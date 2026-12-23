@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>n8n automation demos</title>
+<meta name="claude:search" content="Portfolio page with two working n8n automation demo workflows: a website lead form that is cleaned, saved to a table and answered automatically, and an invoice email that is parsed into a table row. Shows workflow screenshots, test requests and real results. Also known as workflow automation portfolio.">
+<style>
+body{font:16px/1.55 system-ui,sans-serif;max-width:860px;margin:0 auto;padding:24px;color:#1b1f24}
+h1{margin-bottom:4px} .note{background:#f3f6fa;border-left:4px solid #3b6fd4;padding:10px 14px;margin:16px 0}
+img{max-width:100%;border:1px solid #d8dde3;border-radius:6px}
+pre{background:#10151c;color:#d7e0ea;padding:12px;border-radius:6px;overflow-x:auto;font-size:13px}
+h2{margin-top:36px} a{color:#2457b8}
+</style>
+</head>
+<body>
+<h1>n8n automation demos</h1>
+<p><a href="../">Back to portfolio</a></p><p>Three small workflows I built and tested on a local n8n instance. By Mykyta, freelance developer, Netherlands (CET).</p>
+<div class="note"><b>Honest note:</b> these are demo projects, not client work. They run on my own n8n. The table step writes to a CSV file, which stands in for Google Sheets; swapping it for the Google Sheets node is a one-node change. I also build Telegram bots in Python.</div>
+
+<h2>1. Website lead to table, with auto-reply</h2>
+<p>A form on a website sends name, email and message. The workflow cleans the data (trims spaces, lowercases the email), rejects bad input with a clear error, saves valid leads as a row, and prepares the auto-reply text for the sender.</p>
+<img src="lead.png" alt="n8n workflow: webhook, clean and validate, valid check, make CSV line, append to file, build reply, respond">
+<p>Test request and real result:</p>
+<pre>POST /webhook/demo-lead
+{"name":"Anna de Vries","email":"Anna@Example.nl","message":"Hello,  I want a quote for  a booking bot."}
+
+200 {"ok":true,"saved_row":{"name":"Anna de Vries","email":"anna@example.nl",
+ "message":"Hello, I want a quote for a booking bot."},
+ "auto_reply":{"to":"anna@example.nl","subject":"We got your request, Anna", ...}}
+
+POST /webhook/demo-lead   {"name":"A","email":"bad","message":"x"}
+422 {"ok":false,"errors":["name too short","invalid email","message too short"]}</pre>
+<p><a href="workflow_lead_to_sheet.json">Workflow file (JSON, importable in n8n)</a></p>
+
+<h2>2. Invoice email to table</h2>
+<p>The text of an incoming invoice email is sent to the workflow. It finds the invoice number, date, total and currency (Dutch and English wording, comma or dot decimals), saves a row, and returns an error when the number or total is missing, so nothing wrong lands in the table.</p>
+<img src="invoice.png" alt="n8n workflow for invoice email parsing">
+<pre>POST /webhook/demo-invoice
+{"from":"billing@hosting.nl","text":"Factuur nr: F-2026-0412\nDatum: 2026-12-15\nTotaal: € 1.234,50"}
+200 {"ok":true,"saved_row":{"invoice":"F-2026-0412","date":"2026-12-15","amount":1234.5,"currency":"EUR"}}
+
+{"from":"x@y.com","text":"Invoice #INV-889\nDate: 2026-12-01\nTotal: $2,450.00"}
+200 {"ok":true,"saved_row":{"invoice":"INV-889","date":"2026-12-01","amount":2450,"currency":"USD"}}
+
+{"from":"x@y.com","text":"hello no invoice here"}
+{"ok":false,"errors":["invoice number not found","amount not found"]}</pre>
+<p><a href="workflow_invoice_to_sheet.json">Workflow file (JSON, importable in n8n)</a></p>
+
+<h2>3. Daily sales report from orders</h2>
+<p>A list of the day's orders is sent to the workflow. It checks every row, adds up the total, the average order and the best category, and returns a ready-to-send text for Telegram or email. Bad rows are rejected with the row number.</p>
+<img src="report.png" alt="n8n workflow for a daily sales report">
+<pre>POST /webhook/demo-report
+{"orders":[{"category":"Haircut","amount":35},{"category":"Beard","amount":20},{"category":"Haircut","amount":35},{"category":"Colour","amount":80.5}]}
+200 {"ok":true,"report":"Daily sales report\nOrders: 4\nTotal: EUR 170.50\nAverage order: EUR 42.63\nTop category: Colour (EUR 80.50) ..."}
+
+{"orders":[{"category":"Haircut","amount":-1},{"amount":5}]}
+{"ok":false,"errors":["row 1: bad amount","row 2: no category"]}</pre>
+<p><a href="workflow_sales_report.json">Workflow file (JSON, importable in n8n)</a></p>
+
+<h2>What I can do for you</h2>
+<p>Connect forms, email, Telegram, Google Sheets and CRMs; clean and validate data; send notifications. Small fixed-price tasks from $40, bots from $60.</p>
+</body>
+</html>

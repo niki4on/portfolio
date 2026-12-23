@@ -1,0 +1,229 @@
+{
+ "name": "Demo: invoice email to sheet",
+ "nodes": [
+  {
+   "parameters": {
+    "httpMethod": "POST",
+    "path": "demo-invoice",
+    "responseMode": "responseNode",
+    "options": {}
+   },
+   "id": "n1",
+   "name": "Webhook",
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2,
+   "position": [
+    0,
+    0
+   ],
+   "webhookId": "demo-invoice"
+  },
+  {
+   "parameters": {
+    "jsCode": "\nconst b = $input.first().json.body || {};\nconst text = String(b.text||'');\nconst from = String(b.from||'');\nconst pick = re => { const m = text.match(re); return m ? m[1].trim() : ''; };\nconst number = pick(/(?:invoice|factuur)\\s*(?:no\\.?|number|nr\\.?|#)?\\s*[:#]?\\s*([A-Z0-9\\-\\/]*\\d[A-Z0-9\\-\\/]*)/i);\nconst date = pick(/(?:date|datum)\\s*[:\\-]?\\s*(\\d{4}-\\d{2}-\\d{2}|\\d{1,2}[\\.\\/-]\\d{1,2}[\\.\\/-]\\d{2,4})/i);\nconst am = text.match(/(?:total|totaal|amount due|te betalen)\\s*[:\\-]?\\s*(EUR|USD|\u20ac|\\$)?\\s*([0-9][0-9\\.,]*)\\s*(EUR|USD|\u20ac|\\$)?/i);\nlet amount = '', currency = '';\nif (am) {\n  let n = am[2]; const lc = n.lastIndexOf(','), ld = n.lastIndexOf('.');\n  if (lc > ld) n = n.replace(/\\./g,'').replace(',','.'); else n = n.replace(/,/g,'');\n  amount = Number(n);\n  const c = (am[1]||am[3]||'EUR'); currency = c==='\u20ac'?'EUR':c==='$'?'USD':c;\n}\nconst errors = [];\nif (!number) errors.push('invoice number not found');\nif (!(amount>0)) errors.push('amount not found');\nconst q = s => '\"' + String(s).replace(/\"/g,'\"\"') + '\"';\nreturn [{json:{valid:errors.length===0, errors, from, number, date, amount, currency,\n  csv_line:[from,number,date,amount,currency].map(q).join(',')+'\\n'}}];\n"
+   },
+   "id": "n2",
+   "name": "Clean and validate",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    240,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict"
+     },
+     "conditions": [
+      {
+       "id": "c1",
+       "leftValue": "={{ $json.valid }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   },
+   "id": "n3",
+   "name": "Valid?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    480,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "operation": "toText",
+    "sourceProperty": "csv_line",
+    "binaryPropertyName": "data",
+    "options": {
+     "fileName": "invoices.csv"
+    }
+   },
+   "id": "n4",
+   "name": "Make CSV line",
+   "type": "n8n-nodes-base.convertToFile",
+   "typeVersion": 1.1,
+   "position": [
+    720,
+    -100
+   ]
+  },
+  {
+   "parameters": {
+    "operation": "write",
+    "fileName": "/home/node/.n8n-files/invoices.csv",
+    "dataPropertyName": "data",
+    "options": {
+     "append": true
+    }
+   },
+   "id": "n5",
+   "name": "Append to file (stand-in for Google Sheets)",
+   "type": "n8n-nodes-base.readWriteFile",
+   "typeVersion": 1,
+   "position": [
+    960,
+    -100
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "\nconst j = $('Clean and validate').first().json;\nreturn [{json:{ok:true, saved_row:{from:j.from,invoice:j.number,date:j.date,amount:j.amount,currency:j.currency}}}];\n"
+   },
+   "id": "n6",
+   "name": "Build reply",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1200,
+    -100
+   ]
+  },
+  {
+   "parameters": {
+    "respondWith": "json",
+    "responseBody": "={{ $json }}",
+    "options": {
+     "responseCode": 200
+    }
+   },
+   "id": "n7",
+   "name": "Respond OK",
+   "type": "n8n-nodes-base.respondToWebhook",
+   "typeVersion": 1.1,
+   "position": [
+    1440,
+    -100
+   ]
+  },
+  {
+   "parameters": {
+    "respondWith": "json",
+    "responseBody": "={{ { ok:false, errors:$json.errors } }}",
+    "options": {
+     "responseCode": 422
+    }
+   },
+   "id": "n8",
+   "name": "Respond error",
+   "type": "n8n-nodes-base.respondToWebhook",
+   "typeVersion": 1.1,
+   "position": [
+    720,
+    120
+   ]
+  }
+ ],
+ "connections": {
+  "Webhook": {
+   "main": [
+    [
+     {
+      "node": "Clean and validate",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Clean and validate": {
+   "main": [
+    [
+     {
+      "node": "Valid?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Valid?": {
+   "main": [
+    [
+     {
+      "node": "Make CSV line",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Respond error",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Make CSV line": {
+   "main": [
+    [
+     {
+      "node": "Append to file (stand-in for Google Sheets)",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Append to file (stand-in for Google Sheets)": {
+   "main": [
+    [
+     {
+      "node": "Build reply",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Build reply": {
+   "main": [
+    [
+     {
+      "node": "Respond OK",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1"
+ }
+}

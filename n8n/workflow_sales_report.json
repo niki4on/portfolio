@@ -1,0 +1,229 @@
+{
+ "name": "Demo: daily sales report from orders",
+ "nodes": [
+  {
+   "parameters": {
+    "httpMethod": "POST",
+    "path": "demo-report",
+    "responseMode": "responseNode",
+    "options": {}
+   },
+   "id": "n1",
+   "name": "Webhook",
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2,
+   "position": [
+    0,
+    0
+   ],
+   "webhookId": "demo-report"
+  },
+  {
+   "parameters": {
+    "jsCode": "\nconst rows = ($input.first().json.body || {}).orders;\nconst errors = [];\nif (!Array.isArray(rows) || rows.length === 0) errors.push('orders must be a non-empty list');\nelse rows.forEach((r,i)=>{ if(!(Number(r.amount)>0)) errors.push('row '+(i+1)+': bad amount'); if(!r.category) errors.push('row '+(i+1)+': no category'); });\nif (errors.length) return [{json:{valid:false, errors}}];\nconst total = rows.reduce((s,r)=>s+Number(r.amount),0);\nconst by = {};\nrows.forEach(r=>{ by[r.category]=(by[r.category]||0)+Number(r.amount); });\nconst sorted = Object.entries(by).sort((a,b)=>b[1]-a[1]);\nconst fmt = n => n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});\nconst text = 'Daily sales report\\nOrders: '+rows.length+'\\nTotal: EUR '+fmt(total)+'\\nAverage order: EUR '+fmt(total/rows.length)+'\\nTop category: '+sorted[0][0]+' (EUR '+fmt(sorted[0][1])+')\\n\\nBy category:\\n'+sorted.map(([k,v])=>'- '+k+': EUR '+fmt(v)).join('\\n');\nreturn [{json:{valid:true, text, csv_line: new Date().toISOString().slice(0,10)+','+rows.length+','+total.toFixed(2)+'\\n'}}];\n"
+   },
+   "id": "n2",
+   "name": "Clean and validate",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    240,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict"
+     },
+     "conditions": [
+      {
+       "id": "c1",
+       "leftValue": "={{ $json.valid }}",
+       "rightValue": true,
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   },
+   "id": "n3",
+   "name": "Valid?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    480,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "operation": "toText",
+    "sourceProperty": "csv_line",
+    "binaryPropertyName": "data",
+    "options": {
+     "fileName": "daily_totals.csv"
+    }
+   },
+   "id": "n4",
+   "name": "Make CSV line",
+   "type": "n8n-nodes-base.convertToFile",
+   "typeVersion": 1.1,
+   "position": [
+    720,
+    -100
+   ]
+  },
+  {
+   "parameters": {
+    "operation": "write",
+    "fileName": "/home/node/.n8n-files/daily_totals.csv",
+    "dataPropertyName": "data",
+    "options": {
+     "append": true
+    }
+   },
+   "id": "n5",
+   "name": "Append to file (stand-in for Google Sheets)",
+   "type": "n8n-nodes-base.readWriteFile",
+   "typeVersion": 1,
+   "position": [
+    960,
+    -100
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "\nconst j = $('Clean and validate').first().json;\nreturn [{json:{ok:true, report:j.text}}];\n"
+   },
+   "id": "n6",
+   "name": "Build reply",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1200,
+    -100
+   ]
+  },
+  {
+   "parameters": {
+    "respondWith": "json",
+    "responseBody": "={{ $json }}",
+    "options": {
+     "responseCode": 200
+    }
+   },
+   "id": "n7",
+   "name": "Respond OK",
+   "type": "n8n-nodes-base.respondToWebhook",
+   "typeVersion": 1.1,
+   "position": [
+    1440,
+    -100
+   ]
+  },
+  {
+   "parameters": {
+    "respondWith": "json",
+    "responseBody": "={{ { ok:false, errors:$json.errors } }}",
+    "options": {
+     "responseCode": 422
+    }
+   },
+   "id": "n8",
+   "name": "Respond error",
+   "type": "n8n-nodes-base.respondToWebhook",
+   "typeVersion": 1.1,
+   "position": [
+    720,
+    120
+   ]
+  }
+ ],
+ "connections": {
+  "Webhook": {
+   "main": [
+    [
+     {
+      "node": "Clean and validate",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Clean and validate": {
+   "main": [
+    [
+     {
+      "node": "Valid?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Valid?": {
+   "main": [
+    [
+     {
+      "node": "Make CSV line",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Respond error",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Make CSV line": {
+   "main": [
+    [
+     {
+      "node": "Append to file (stand-in for Google Sheets)",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Append to file (stand-in for Google Sheets)": {
+   "main": [
+    [
+     {
+      "node": "Build reply",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Build reply": {
+   "main": [
+    [
+     {
+      "node": "Respond OK",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1"
+ }
+}
