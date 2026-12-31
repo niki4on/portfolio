@@ -1,4 +1,6 @@
-import os, time, json, torch, urllib.request
+import os
+os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF","expandable_segments:True")
+import time, json, torch, urllib.request
 from PIL import Image
 from diffusers import AutoencoderKLWan, WanImageToVideoPipeline
 from diffusers.utils import export_to_video
@@ -11,9 +13,11 @@ pipe = None
 
 def load(dtype="bf16"):
     global pipe
+    from transformers import UMT5EncoderModel
     dt = torch.bfloat16 if dtype == "bf16" else torch.float16
     vae = AutoencoderKLWan.from_pretrained(MODEL, subfolder="vae", torch_dtype=torch.float32)
-    pipe = WanImageToVideoPipeline.from_pretrained(MODEL, vae=vae, torch_dtype=dt)
+    te = UMT5EncoderModel.from_pretrained(MODEL, subfolder="text_encoder", torch_dtype=torch.bfloat16)
+    pipe = WanImageToVideoPipeline.from_pretrained(MODEL, vae=vae, text_encoder=te, torch_dtype=dt)
     pipe.enable_model_cpu_offload()
     try:
         pipe.vae.enable_tiling()
