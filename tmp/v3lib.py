@@ -18,7 +18,8 @@ def encode_all(jobs):
     p = WanImageToVideoPipeline.from_pretrained(MODEL, transformer=None, vae=None, torch_dtype=torch.bfloat16)
     p.to("cuda")
     for j in jobs:
-        pe, ne = p.encode_prompt(prompt=j["prompt"], negative_prompt=j.get("neg", NEG), do_classifier_free_guidance=True, device="cuda")
+        with torch.no_grad():
+            pe, ne = p.encode_prompt(prompt=j["prompt"], negative_prompt=j.get("neg", NEG), do_classifier_free_guidance=True, device="cuda")
         EMB[j["name"]] = (pe.cpu().to(torch.float16), ne.cpu().to(torch.float16))
         print("encoded", j["name"], flush=True)
     torch.save(EMB, "/kaggle/temp_emb.pt")
