@@ -57,7 +57,7 @@ def run(job):
     W, H = job.get("w", 832), job.get("h", 480)
     img = cover(Image.open(fetch(job["img"])).convert("RGB"), W, H)
     g = torch.Generator("cpu").manual_seed(job.get("seed", 1))
-    kw = {"prompt_embeds": EMB[job["name"]][0], "negative_prompt_embeds": EMB[job["name"]][1]} if job["name"] in EMB else {"prompt": job["prompt"], "negative_prompt": job.get("neg", NEG)}
+    kw = {"prompt_embeds": EMB[job["name"]][0].to("cuda"), "negative_prompt_embeds": EMB[job["name"]][1].to("cuda")} if job["name"] in EMB else {"prompt": job["prompt"], "negative_prompt": job.get("neg", NEG)}
     out = pipe(image=img, **kw, height=H, width=W,
                num_frames=job.get("frames", 49), guidance_scale=job.get("cfg", 5.0),
                num_inference_steps=job.get("steps", 25), generator=g).frames[0]
