@@ -19,11 +19,6 @@ def load(dtype="bf16"):
     vae = AutoencoderKLWan.from_pretrained(MODEL, subfolder="vae", torch_dtype=torch.float32)
     te = UMT5EncoderModel.from_pretrained(MODEL, subfolder="text_encoder", torch_dtype=torch.bfloat16)
     pipe = WanImageToVideoPipeline.from_pretrained(MODEL, vae=vae, text_encoder=te, torch_dtype=dt)
-    pipe.enable_model_cpu_offload()
-    try:
-        pipe.vae.enable_tiling()
-    except Exception as e:
-        print("no vae tiling:", e)
     return pipe
 
 def fetch(name):
@@ -60,12 +55,15 @@ def run(job):
 def run_all(jobs):
     global pipe
     for j in jobs:
-        pe, ne = pipe.encode_prompt(prompt=j["prompt"], negative_prompt=j.get("neg", NEG), do_classifier_free_guidance=True, device="cuda")
+        pe, ne = pipe.encode_prompt(prompt=j["prompt"], negative_prompt=j.get("neg", NEG), do_classifier_free_guidance=True, device="cpu")
         EMB[j["name"]] = (pe.cpu(), ne.cpu())
-    pipe.remove_all_hooks()
     pipe.text_encoder = None
     gc.collect(); torch.cuda.empty_cache()
     pipe.enable_model_cpu_offload()
+    try:
+        pipe.vae.enable_tiling()
+    except Exception as e:
+        print("no vae tiling:", e)
     for j in jobs:
         try:
             run(j)
