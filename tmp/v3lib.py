@@ -1,6 +1,6 @@
 import os
 os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF","expandable_segments:True")
-import time, json, torch, urllib.request
+import time, json, torch, urllib.request, gc, traceback
 from PIL import Image
 from diffusers import AutoencoderKLWan, WanImageToVideoPipeline
 from diffusers.utils import export_to_video
@@ -10,6 +10,7 @@ BASE = os.environ.get("V3_BASE", "")
 NEG = ("blurry, ghosting, double exposure, cross-fade, flicker, distorted face, deformed hands, extra fingers, "
        "extra limbs, morphing, text, watermark, subtitles, static, overexposed, low quality, jpeg artifacts")
 pipe = None
+EMB = {}
 
 def load(dtype="bf16"):
     global pipe
@@ -43,7 +44,8 @@ def run(job):
     W, H = job.get("w", 832), job.get("h", 480)
     img = cover(Image.open(fetch(job["img"])).convert("RGB"), W, H)
     g = torch.Generator("cpu").manual_seed(job.get("seed", 1))
-    out = pipe(image=img, prompt=job["prompt"], negative_prompt=job.get("neg", NEG), height=H, width=W,
+    kw = {"prompt_embeds": EMB[job["name"]][0], "negative_prompt_embeds": EMB[job["name"]][1]} if job["name"] in EMB else {"prompt": job["prompt"], "negative_prompt": job.get("neg", NEG)}
+    out = pipe(image=img, **kw, height=H, width=W,
                num_frames=job.get("frames", 49), guidance_scale=job.get("cfg", 5.0),
                num_inference_steps=job.get("steps", 25), generator=g).frames[0]
     os.makedirs("/kaggle/working/out", exist_ok=True)
@@ -53,3 +55,20 @@ def run(job):
     for i in (0, len(out) // 2, len(out) - 1):
         out[i].save(f"/kaggle/working/out/{name}_f{i}.png") if hasattr(out[i], "save") else Image.fromarray((out[i] * 255).astype("uint8")).save(f"/kaggle/working/out/{name}_f{i}.png")
     print(name, "done", round(time.time() - t0), "s", "peak GB", round(torch.cuda.max_memory_allocated() / 1e9, 1))
+
+
+def run_all(jobs):
+    global pipe
+    for j in jobs:
+        pe, ne = pipe.encode_prompt(prompt=j["prompt"], negative_prompt=j.get("neg", NEG), do_classifier_free_guidance=True, device="cuda")
+        EMB[j["name"]] = (pe.cpu(), ne.cpu())
+    pipe.remove_all_hooks()
+    pipe.text_encoder = None
+    gc.collect(); torch.cuda.empty_cache()
+    pipe.enable_model_cpu_offload()
+    for j in jobs:
+        try:
+            run(j)
+        except Exception:
+            traceback.print_exc()
+        gc.collect(); torch.cuda.empty_cache()
