@@ -1,0 +1,101 @@
+[
+ {
+  "name": "girl_dusk",
+  "img": "tw_02.jpg",
+  "w": 832,
+  "h": 480,
+  "frames": 65,
+  "steps": 25,
+  "cfg": 5.0,
+  "seed": 7,
+  "prompt": "A girl in a yellow sweater sits at a window, seen from behind, slowly sketching in her sketchbook; her right hand with the pencil moves in small calm strokes. Outside, warm lights in the Amsterdam canal houses flicker softly, the water reflections shimmer, clouds drift. Very slow push in. Hand-painted gouache storybook animation, limited animation drawn on twos (about 12 poses per second) for the character, background and camera move smoothly. Character stays stable and keeps the same face, hair, clothes and flat illustrated style. No cuts, no cross-fade, no ghosting."
+ },
+ {
+  "name": "boy_day",
+  "img": "tw_03.jpg",
+  "w": 832,
+  "h": 480,
+  "frames": 65,
+  "steps": 25,
+  "cfg": 5.0,
+  "seed": 7,
+  "prompt": "A boy in a green sweater sits at a window, seen from behind, slowly sketching in his sketchbook; only his right hand with the brush pen moves in small calm strokes. Outside, willow branches sway in a light breeze and the canal water ripples. Very slow push in. Hand-painted gouache storybook animation, limited animation drawn on twos (about 12 poses per second) for the character, background and camera move smoothly. Character stays stable and keeps the same face, hair, clothes and flat illustrated style. No cuts, no cross-fade, no ghosting."
+ },
+ {
+  "name": "girl_holds",
+  "img": "tw_05.jpg",
+  "w": 832,
+  "h": 480,
+  "frames": 65,
+  "steps": 25,
+  "cfg": 5.0,
+  "seed": 7,
+  "prompt": "A girl holds up a pencil drawing of a Chinese bridge with both hands and gently tilts it slightly to look at it, her head turns a little. A small origami crane on the desk, steam-free calm room. Outside the window, dusk lights twinkle and canal water shimmers. Very slow push in. Hand-painted gouache storybook animation, limited animation drawn on twos (about 12 poses per second) for the character, background and camera move smoothly. Character stays stable and keeps the same face, hair, clothes and flat illustrated style. No cuts, no cross-fade, no ghosting."
+ },
+ {
+  "name": "boy_holds",
+  "img": "tw_06.jpg",
+  "w": 832,
+  "h": 480,
+  "frames": 65,
+  "steps": 25,
+  "cfg": 5.0,
+  "seed": 7,
+  "prompt": "A boy holds up a pencil drawing of Dutch canal houses with both hands and gently tilts it slightly, his head turns a little to look at it. Outside, willow branches sway in a light breeze, canal water ripples. Very slow push in. Hand-painted gouache storybook animation, limited animation drawn on twos (about 12 poses per second) for the character, background and camera move smoothly. Character stays stable and keeps the same face, hair, clothes and flat illustrated style. No cuts, no cross-fade, no ghosting."
+ },
+ {
+  "name": "girl_winter",
+  "img": "tw_07.jpg",
+  "w": 832,
+  "h": 480,
+  "frames": 65,
+  "steps": 25,
+  "cfg": 5.0,
+  "seed": 7,
+  "prompt": "A girl in a red scarf sits at a window, seen from behind, slowly sketching; her hand moves in small strokes. Snow falls gently outside over the Amsterdam canal, lights glow warmly, reflections shimmer. Very slow push in. Hand-painted gouache storybook animation, limited animation drawn on twos (about 12 poses per second) for the character, background and camera move smoothly. Character stays stable and keeps the same face, hair, clothes and flat illustrated style. No cuts, no cross-fade, no ghosting."
+ },
+ {
+  "name": "boy_spring",
+  "img": "tw_08.jpg",
+  "w": 832,
+  "h": 480,
+  "frames": 65,
+  "steps": 25,
+  "cfg": 5.0,
+  "seed": 7,
+  "prompt": "A boy sits at a window, seen from behind, slowly sketching; his hand moves in small calm strokes. Cherry blossom petals drift down outside, willow branches sway, the canal water ripples softly. Very slow push in. Hand-painted gouache storybook animation, limited animation drawn on twos (about 12 poses per second) for the character, background and camera move smoothly. Character stays stable and keeps the same face, hair, clothes and flat illustrated style. No cuts, no cross-fade, no ghosting."
+ },
+ {
+  "name": "girl_rain",
+  "img": "tw_09.jpg",
+  "w": 832,
+  "h": 480,
+  "frames": 65,
+  "steps": 25,
+  "cfg": 5.0,
+  "seed": 7,
+  "prompt": "A girl sits at a window, seen from behind, slowly sketching; her hand moves in small strokes. Rain falls steadily outside with ripples on the canal, trees sway a little, window lights glow. Very slow push in. Hand-painted gouache storybook animation, limited animation drawn on twos (about 12 poses per second) for the character, background and camera move smoothly. Character stays stable and keeps the same face, hair, clothes and flat illustrated style. No cuts, no cross-fade, no ghosting."
+ },
+ {
+  "name": "boy_autumn",
+  "img": "tw_10.jpg",
+  "w": 832,
+  "h": 480,
+  "frames": 65,
+  "steps": 25,
+  "cfg": 5.0,
+  "seed": 7,
+  "prompt": "A boy sits at a window, seen from behind, slowly sketching; his hand moves in small calm strokes. Autumn leaves drift down outside, willow branches sway, canal water ripples softly. Very slow push in. Hand-painted gouache storybook animation, limited animation drawn on twos (about 12 poses per second) for the character, background and camera move smoothly. Character stays stable and keeps the same face, hair, clothes and flat illustrated style. No cuts, no cross-fade, no ghosting."
+ },
+ {
+  "name": "hands",
+  "img": "tw_11.jpg",
+  "w": 832,
+  "h": 480,
+  "frames": 65,
+  "steps": 25,
+  "cfg": 5.0,
+  "seed": 7,
+  "prompt": "Two drawings lie on a wooden table. A girl's hand on the left and a boy's hand on the right slowly slide their drawings a little closer to each other and rest. A paper crane sits at the corner. Gentle light, very slow push in. Hand-painted gouache storybook animation, limited animation drawn on twos (about 12 poses per second) for the character, background and camera move smoothly. Character stays stable and keeps the same face, hair, clothes and flat illustrated style. No cuts, no cross-fade, no ghosting."
+ }
+]

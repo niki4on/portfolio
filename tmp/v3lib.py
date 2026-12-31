@@ -48,7 +48,7 @@ def run(job):
                num_inference_steps=job.get("steps", 25), generator=g).frames[0]
     os.makedirs("/kaggle/working/out", exist_ok=True)
     name = job["name"]
-    export_to_video(out, f"/kaggle/working/out/{name}.mp4", fps=24)
+    export_to_video(out, f"/kaggle/working/out/{name}.mp4", fps=24, quality=9)
     img.save(f"/kaggle/working/out/{name}_src.png")
     for i in (0, len(out) // 2, len(out) - 1):
         out[i].save(f"/kaggle/working/out/{name}_f{i}.png") if hasattr(out[i], "save") else Image.fromarray((out[i] * 255).astype("uint8")).save(f"/kaggle/working/out/{name}_f{i}.png")
