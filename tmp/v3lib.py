@@ -12,13 +12,30 @@ NEG = ("blurry, ghosting, double exposure, cross-fade, flicker, distorted face, 
 pipe = None
 EMB = {}
 
-def load(dtype="bf16"):
+def encode_all(jobs):
+    """Stage 1: only the text encoder lives in memory (GPU), prompts -> disk."""
+    global EMB
+    p = WanImageToVideoPipeline.from_pretrained(MODEL, transformer=None, vae=None, torch_dtype=torch.bfloat16)
+    p.to("cuda")
+    for j in jobs:
+        pe, ne = p.encode_prompt(prompt=j["prompt"], negative_prompt=j.get("neg", NEG), do_classifier_free_guidance=True, device="cuda")
+        EMB[j["name"]] = (pe.cpu().to(torch.float16), ne.cpu().to(torch.float16))
+        print("encoded", j["name"], flush=True)
+    torch.save(EMB, "/kaggle/temp_emb.pt")
+    del p
+    gc.collect(); torch.cuda.empty_cache()
+
+def load(dtype="fp16"):
+    """Stage 2: transformer fp16 + vae fp32, no text encoder."""
     global pipe
-    from transformers import UMT5EncoderModel
-    dt = torch.bfloat16 if dtype == "bf16" else torch.float16
     vae = AutoencoderKLWan.from_pretrained(MODEL, subfolder="vae", torch_dtype=torch.float32)
-    te = UMT5EncoderModel.from_pretrained(MODEL, subfolder="text_encoder", torch_dtype=torch.bfloat16)
-    pipe = WanImageToVideoPipeline.from_pretrained(MODEL, vae=vae, text_encoder=te, torch_dtype=dt)
+    pipe = WanImageToVideoPipeline.from_pretrained(MODEL, vae=vae, text_encoder=None, torch_dtype=torch.float16)
+    pipe.enable_model_cpu_offload()
+    try:
+        pipe.vae.enable_tiling()
+    except Exception as e:
+        print("no vae tiling:", e)
+    print("loaded", flush=True)
     return pipe
 
 def fetch(name):
@@ -53,17 +70,8 @@ def run(job):
 
 
 def run_all(jobs):
-    global pipe
-    for j in jobs:
-        pe, ne = pipe.encode_prompt(prompt=j["prompt"], negative_prompt=j.get("neg", NEG), do_classifier_free_guidance=True, device="cpu")
-        EMB[j["name"]] = (pe.cpu(), ne.cpu())
-    pipe.text_encoder = None
-    gc.collect(); torch.cuda.empty_cache()
-    pipe.enable_model_cpu_offload()
-    try:
-        pipe.vae.enable_tiling()
-    except Exception as e:
-        print("no vae tiling:", e)
+    encode_all(jobs)
+    load()
     for j in jobs:
         try:
             run(j)
