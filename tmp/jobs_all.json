@@ -30,7 +30,7 @@
   "steps": 25,
   "cfg": 5.0,
   "seed": 11,
-  "prompt": "A girl holds up a pencil drawing of a Chinese bridge with both hands and gently tilts it slightly to look at it, her head turns a little. A small origami crane on the desk, steam-free calm room. Outside the window, dusk lights twinkle and canal water shimmers. Very slow push in. Hand-painted gouache storybook animation, limited animation drawn on twos (about 12 poses per second) for the character, background and camera move smoothly. Character stays stable and keeps the same face, hair, clothes and flat illustrated style. No cuts, no cross-fade, no ghosting.",
+  "prompt": "A girl holds up a pencil drawing of a Chinese bridge with both hands and gently tilts it slightly to look at it, her head turns a little. A small origami crane on the desk, The room is calm and still.. Outside the window, dusk lights twinkle and canal water shimmers. Very slow push in. Hand-painted gouache storybook animation, limited animation drawn on twos (about 12 poses per second) for the character, background and camera move smoothly. Character stays stable and keeps the same face, hair, clothes and flat illustrated style. No cuts, no cross-fade, no ghosting.",
   "neg": "blurry, ghosting, double exposure, cross-fade, flicker, haze, smoke, fog, gray smudge, transparent paper, distorted face, deformed hands, extra fingers, morphing, text, watermark, static, low quality, jpeg artifacts"
  },
  {
